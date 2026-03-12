@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReadSignals — Blog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1a2e1e;
+    --ink-light: #3d6644;
+    --ink-faint: #8aab90;
+    --accent: #e8530a;
+    --accent-warm: #fff3ee;
+    --rule: #c8dbc9;
+    --mono: 'JetBrains Mono', monospace;
+    --serif: 'Libre Baskerville', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    line-height: 1.7;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    border-bottom: 1px solid var(--rule);
+    padding: 0 max(2rem, 5vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 50;
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  nav ul a {
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--ink-light);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  nav ul a:hover { color: var(--ink); }
+  nav ul a.active { color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+
+  /* ── LAYOUT ── */
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 4rem max(2rem, 4vw) 6rem;
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    margin-bottom: 3.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .page-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .page-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .page-desc {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    color: var(--ink-light);
+    max-width: 480px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ── DIVIDER ── */
+  .rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 0 0 2.5rem;
+  }
+
+  /* ── POST LIST ── */
+  .post-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .post-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+    color: inherit;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .post-item:nth-child(1) { animation-delay: 0.1s; }
+  .post-item:nth-child(2) { animation-delay: 0.18s; }
+  .post-item:nth-child(3) { animation-delay: 0.26s; }
+  .post-item:nth-child(4) { animation-delay: 0.34s; }
+  .post-item:nth-child(5) { animation-delay: 0.42s; }
+  .post-item:nth-child(6) { animation-delay: 0.50s; }
+
+  .post-item:hover .post-title {
+    color: var(--accent);
+  }
+
+  .post-date {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    line-height: 1.5;
+    padding-top: 0.25rem;
+    letter-spacing: 0.03em;
+  }
+
+  .post-date .year {
+    display: block;
+    color: var(--ink-light);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .post-title {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+    transition: color 0.15s;
+  }
+
+  .post-excerpt {
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    color: var(--ink-light);
+    line-height: 1.6;
+    font-weight: 300;
+    max-width: 520px;
+  }
+
+  .post-tags {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    border: 1px solid var(--rule);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .post-item:hover .tag {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── FEATURED POST ── */
+  .post-item.featured {
+    grid-template-columns: 1fr;
+    background: var(--accent-warm);
+    padding: 2rem;
+    margin-bottom: 0.5rem;
+    border-bottom: none;
+    border-radius: 2px;
+  }
+
+  .post-item.featured .post-title {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .featured-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .featured-date {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    margin-top: 0.75rem;
+  }
+
+  /* ── SIDEBAR STRIP ── */
+  .aside-strip {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    gap: 3rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.6s forwards;
+  }
+
+  .aside-block h4 {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 0.75rem;
+  }
+
+  .aside-block ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .aside-block ul li a {
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    color: var(--ink-light);
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.15s;
+  }
+
+  .aside-block ul li a:hover { color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 560px) {
+    .post-item {
+      grid-template-columns: 1fr;
+      gap: 0.5rem 0;
+    }
+    .post-date {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .post-date .year { display: inline; }
+    nav ul { gap: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Read<span>Signals</span></a>
+  <ul>
+    <li><a href="#">Home</a></li>
+    <li><a href="#" class="active">Blog</a></li>
+    <li><a href="#">Topics</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+</nav>
+
+<main class="page">
+
+  <header class="page-header">
+    <p class="page-label">Field Notes &amp; Long Reads</p>
+    <h1 class="page-title">The Blog</h1>
+    <p class="page-desc">Written slowly. Edited harder. Ideas on technology, systems, and how builders actually think — not how they're supposed to.</p>
+  </header>
+
+  <hr class="rule">
+
+  <!-- Featured -->
+  <a class="post-item featured" href="#">
+    <p class="featured-label">★ Latest Post</p>
+    <h2 class="post-title">The Illusion of Fast: Why Most Software Feels Slow Even on Fast Hardware</h2>
+    <p class="post-excerpt">We keep shipping faster CPUs and slower experiences. This is a post about the gap between hardware capability and software discipline — and why the problem is cultural, not technical.</p>
+    <div class="post-tags">
+      <span class="tag">Systems</span>
+      <span class="tag">Performance</span>
+      <span class="tag">Opinion</span>
+    </div>
+    <p class="featured-date">March 2026</p>
+  </a>
+
+  <!-- Post list -->
+  <div class="post-list">
+
+    <a class="post-item" href="#">
+      <div class="post-date">Mar<span class="year">2026</span></div>
+      <div class="post-meta">
+        <h2 class="post-title">On Writing Code Nobody Else Can Read</h2>
+        <p class="post-excerpt">Clarity is a choice. Most engineers pick cleverness. Here's why that trade-off costs more than you think.</p>
+        <div class="post-tags"><span class="tag">Craft</span><span class="tag">Engineering</span></div>
+      </div>
+    </a>
+
+    <a class="post-item" href="#">
+      <div class="post-date">Feb<span class="year">2026</span></div>
+      <div class="post-meta">
+        <h2 class="post-title">AI Won't Kill Junior Developers. But It Will Change What "Junior" Means</h2>
+        <p class="post-excerpt">The entry point is shifting. What used to take two years to learn now takes six months — and that's not entirely good news.</p>
+        <div class="post-tags"><span class="tag">AI</span><span class="tag">Careers</span></div>
+      </div>
+    </a>
+
+    <a class="post-item" href="#">
+      <div class="post-date">Feb<span class="year">2026</span></div>
+      <div class="post-meta">
+        <h2 class="post-title">The Redis Design Decision I Still Think About</h2>
+        <p class="post-excerpt">One of the most instructive moments in open source history — not because it was right, but because of how the tradeoff was reasoned.</p>
+        <div class="post-tags"><span class="tag">Open Source</span><span class="tag">Design</span></div>
+      </div>
+    </a>
+
+    <a class="post-item" href="#">
+      <div class="post-date">Jan<span class="year">2026</span></div>
+      <div class="post-meta">
+        <h2 class="post-title">Why I Stopped Using Frameworks for Side Projects</h2>
+        <p class="post-excerpt">Not a contrarian take. Just a record of what happened when I removed the scaffolding and had to think again.</p>
+        <div class="post-tags"><span class="tag">Tools</span><span class="tag">Building</span></div>
+      </div>
+    </a>
+
+    <a class="post-item" href="#">
+      <div class="post-date">Dec<span class="year">2025</span></div>
+      <div class="post-meta">
+        <h2 class="post-title">Signals Over Noise: How to Read the Tech Industry Without Getting Used</h2>
+        <p class="post-excerpt">Most tech journalism is hype with a byline. Here's the reading practice that actually keeps you calibrated.</p>
+        <div class="post-tags"><span class="tag">Meta</span><span class="tag">Media</span></div>
+      </div>
+    </a>
+
+    <a class="post-item" href="#">
+      <div class="post-date">Nov<span class="year">2025</span></div>
+      <div class="post-meta">
+        <h2 class="post-title">The Quiet Craft of Debugging at 2am</h2>
+        <p class="post-excerpt">There's a kind of thinking that only happens late at night with a broken system and nothing else open. This is about that.</p>
+        <div class="post-tags"><span class="tag">Debugging</span><span class="tag">Craft</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- Aside strip -->
+  <div class="aside-strip">
+    <div class="aside-block">
+      <h4>Topics</h4>
+      <ul>
+        <li><a href="#">AI &amp; Machine Learning</a></li>
+        <li><a href="#">Systems &amp; Performance</a></li>
+        <li><a href="#">Engineering Craft</a></li>
+        <li><a href="#">Open Source</a></li>
+        <li><a href="#">Tools &amp; Workflow</a></li>
+      </ul>
+    </div>
+    <div class="aside-block">
+      <h4>From the Archive</h4>
+      <ul>
+        <li><a href="#">Best of 2025</a></li>
+        <li><a href="#">Most shared posts</a></li>
+        <li><a href="#">Long reads (&gt;10 min)</a></li>
+      </ul>
+    </div>
+    <div class="aside-block">
+      <h4>Subscribe</h4>
+      <ul>
+        <li><a href="#">Get new posts by email</a></li>
+        <li><a href="#">RSS Feed</a></li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>
